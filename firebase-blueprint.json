@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and studio preferences synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase Auth UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name shown in cloud sync menu."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Private account email address."
+        },
+        "preferences": {
+          "type": "object",
+          "description": "Compact StudioPreferences map."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile update."
+        }
+      },
+      "required": ["ownerId", "updatedAt"]
+    },
+    "CloudProject": {
+      "title": "CloudProject",
+      "description": "Cloud-synced whiteboard animation project with compact compressed preview image and full settings.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Project document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Human-readable drawing title."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 260000,
+          "description": "Compressed image data URL or asset path."
+        },
+        "sourceWidth": {
+          "type": "number",
+          "description": "Original source image width in pixels."
+        },
+        "sourceHeight": {
+          "type": "number",
+          "description": "Original source image height in pixels."
+        },
+        "payloadJson": {
+          "type": "object",
+          "description": "Native map holding settings, playback, script, engagement, scenes metadata, and storyTemplateId."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when first synced."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["id", "ownerId", "title", "imageUrl", "sourceWidth", "sourceHeight", "payloadJson", "createdAt", "updatedAt"]
+    },
+    "CloudPreset": {
+      "title": "CloudPreset",
+      "description": "Reusable custom template or smart auto-save style preset synced to the user account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Preset document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Preset display name."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional preset category."
+        },
+        "autoSaved": {
+          "type": "boolean",
+          "description": "True when representing the smart auto-saved last used setup."
+        },
+        "presetData": {
+          "type": "object",
+          "description": "Native map storing full CustomStylePreset settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["id", "ownerId", "name", "presetData", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user private profile and studio preferences document."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CloudProject" },
+      "description": "User-owned cloud-synced whiteboard animation projects."
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/CloudPreset" },
+      "description": "User-owned reusable style templates and smart auto-save preset."
+    }
+  }
+}

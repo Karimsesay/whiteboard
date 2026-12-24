@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix WhiteboardAnimation.ai",
+  "description": "Turn any illustration into a whiteboard animation clip. Upload a finished picture and watch it drawn stroke by stroke — sketch first, then colour.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

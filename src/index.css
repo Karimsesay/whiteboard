@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F6F4EF;
+    color: #1A1916;
+  }
+
+  .dark body {
+    background-color: #0F1115;
+    color: #F1EFEA;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom crisp studio range slider */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: #DDD8CE;
+  outline: none;
+  cursor: pointer;
+}
+
+.dark input[type="range"].studio-slider {
+  background: #2C313C;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1A1916;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.dark input[type="range"].studio-slider::-webkit-slider-thumb {
+  background: #F1EFEA;
+  border-color: #161920;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #2563EB;
+}
+
+.dark input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  background: #60A5FA;
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1A1916;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.dark input[type="range"].studio-slider::-moz-range-thumb {
+  background: #F1EFEA;
+  border-color: #161920;
+}
+
+.checkerboard-bg {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(45deg, #EFECE6 25%, transparent 25%),
+    linear-gradient(-45deg, #EFECE6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #EFECE6 75%),
+    linear-gradient(-45deg, transparent 75%, #EFECE6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.dark .checkerboard-bg {
+  background-color: #161920;
+  background-image:
+    linear-gradient(45deg, #212630 25%, transparent 25%),
+    linear-gradient(-45deg, #212630 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #212630 75%),
+    linear-gradient(-45deg, transparent 75%, #212630 75%);
+}
+
+@keyframes libraryFolderDrop {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+  }
+  35% {
+    transform: scale(1.03);
+    box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.22), 0 0 0 4px rgba(37, 99, 235, 0.18);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+@keyframes libraryCardTransfer {
+  0% {
+    transform: translateY(-3px) scale(0.985);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35);
+  }
+  30% {
+    transform: translateY(0) scale(1.012);
+    box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.2), 0 0 0 4px rgba(37, 99, 235, 0.18);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+@keyframes libraryBadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(2px);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.06) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-library-folder-drop {
+  animation: libraryFolderDrop 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-library-card-transfer {
+  animation: libraryCardTransfer 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-library-badge-pop {
+  animation: libraryBadgePop 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.studio-wood-table {
+  background-color: #cca471;
+  background-image:
+    radial-gradient(
+      ellipse 78% 72% at 24% 18%,
+      rgba(255, 250, 236, 0.34) 0%,
+      rgba(255, 244, 220, 0.12) 44%,
+      rgba(255, 244, 220, 0) 76%
+    ),
+    radial-gradient(
+      ellipse at 54% 48%,
+      rgba(255, 248, 232, 0.14) 0%,
+      rgba(170, 118, 64, 0.08) 54%,
+      rgba(48, 24, 6, 0.34) 100%
+    ),
+    repeating-linear-gradient(
+      92deg,
+      rgba(104, 62, 24, 0.048) 0px,
+      rgba(104, 62, 24, 0.048) 2px,
+      transparent 2px,
+      transparent 11px,
+      rgba(255, 244, 222, 0.055) 11px,
+      rgba(255, 244, 222, 0.055) 14px,
+      transparent 14px,
+      transparent 29px
+    ),
+    repeating-linear-gradient(
+      88deg,
+      rgba(86, 48, 18, 0.036) 0px,
+      rgba(86, 48, 18, 0.036) 1px,
+      transparent 1px,
+      transparent 19px
+    ),
+    linear-gradient(155deg, #e2c297 0%, #cfa571 50%, #b88952 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.48),
+    inset 0 -22px 42px rgba(48, 24, 6, 0.24),
+    inset 18px 0 32px rgba(56, 30, 10, 0.12),
+    inset -22px 0 36px rgba(46, 22, 6, 0.18);
+}
+
+.studio-paper-desk-shadow {
+  box-shadow:
+    0 2px 6px -1px rgba(30, 16, 4, 0.32),
+    6px 16px 34px -6px rgba(34, 18, 5, 0.48),
+    10px 26px 52px -12px rgba(24, 12, 3, 0.32);
+}
+
+.studio-wood-board {
+  background-color: #bd834b;
+  background-image:
+    radial-gradient(
+      ellipse 85% 75% at 24% 20%,
+      rgba(255, 240, 214, 0.24) 0%,
+      rgba(255, 240, 214, 0) 68%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 33%,
+      rgba(72, 36, 10, 0.18) 33%,
+      rgba(72, 36, 10, 0.18) 33.4%,
+      rgba(255, 228, 190, 0.14) 33.4%,
+      rgba(255, 228, 190, 0.14) 33.7%
+    ),
+    repeating-linear-gradient(
+      3deg,
+      rgba(88, 46, 16, 0.08) 0px,
+      rgba(88, 46, 16, 0.08) 2px,
+      transparent 2px,
+      transparent 10px,
+      rgba(255, 234, 204, 0.07) 10px,
+      rgba(255, 234, 204, 0.07) 13px,
+      transparent 13px,
+      transparent 24px
+    ),
+    linear-gradient(155deg, #d7a670 0%, #c1874e 52%, #a86f3b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 208, 0.35), inset 0 -10px 26px rgba(58, 28, 8, 0.18);
+}
+
+.studio-pen-shadow {
+  filter: drop-shadow(3px 5px 4px rgba(36, 18, 4, 0.4));
+}
+
+.studio-pen-shadow-active {
+  filter: drop-shadow(5px 10px 8px rgba(28, 14, 3, 0.5));
+}

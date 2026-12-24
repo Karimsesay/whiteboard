@@ -1,0 +1,146 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'preferences', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('preferences' in data) || data.preferences is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCloudProject(data, userId, projectId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'imageUrl', 'sourceWidth', 'sourceHeight', 'payloadJson', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'imageUrl', 'sourceWidth', 'sourceHeight', 'payloadJson', 'createdAt', 'updatedAt'])
+        && data.id is string
+        && data.id == projectId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 260000
+        && data.sourceWidth is number
+        && data.sourceWidth >= 1
+        && data.sourceWidth <= 16384
+        && data.sourceHeight is number
+        && data.sourceHeight >= 1
+        && data.sourceHeight <= 16384
+        && data.payloadJson is map
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCloudPreset(data, userId, presetId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'presetData', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'category', 'autoSaved', 'presetData', 'updatedAt'])
+        && data.id is string
+        && data.id == presetId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && (!('category' in data) || (data.category is string && data.category.size() <= 64))
+        && (!('autoSaved' in data) || data.autoSaved is bool)
+        && data.presetData is map
+        && data.updatedAt == request.time;
+    }
+
+    // Per-user private profile & studio preferences
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'preferences', 'updatedAt']);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // Cloud-synced projects subcollection
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(projectId)
+          && isVerifiedOwner(userId)
+          && isValidCloudProject(incoming(), userId, projectId)
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(projectId)
+          && isVerifiedOwner(userId)
+          && isValidCloudProject(incoming(), userId, projectId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'imageUrl', 'sourceWidth', 'sourceHeight', 'payloadJson', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(projectId) && isVerifiedOwner(userId);
+      }
+
+      // Reusable style templates & smart auto-save preset
+      match /presets/{presetId} {
+        allow get: if isValidId(userId) && isValidId(presetId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(presetId)
+          && isVerifiedOwner(userId)
+          && isValidCloudPreset(incoming(), userId, presetId);
+        allow update: if isValidId(userId)
+          && isValidId(presetId)
+          && isVerifiedOwner(userId)
+          && isValidCloudPreset(incoming(), userId, presetId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'autoSaved', 'presetData', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(presetId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}
